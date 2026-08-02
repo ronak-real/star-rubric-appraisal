@@ -1,0 +1,34 @@
+{
+  "_comment": "Replace this with your own competency rubric. Everything downstream reads from here: the checker, the templates and the rendered report. The rubric shipped below is a neutral example, not any particular company's.",
+
+  "name": "Example Engineering Rubric",
+  "source": "",
+  "pinnedAt": "",
+
+  "guidingPrinciple": {
+    "statement": "Successful, on-time delivery of quality work.",
+    "tests": [
+      { "id": "successful", "label": "Successful — no rework", "definition": "Delivered the ask without a revert or reopened scope." },
+      { "id": "onTime", "label": "On-Time — within threshold of estimate", "definition": "Actual completion close to the estimate." },
+      { "id": "quality", "label": "Quality — coverage, minimal regressions", "definition": "Adequate tests, few regressions." }
+    ],
+    "onTimeVariancePercent": 20,
+    "_note": "onTimeVariancePercent drives the estimate-variance check. Set it to whatever your rubric states; if your rubric names no number, set it to null to disable that check."
+  },
+
+  "sections": [
+    { "name": "Technical Design",       "part": "Craft",      "evidencedBy": "delivery",     "proofLivesIn": "Action",            "mustShow": "The design choice AND the alternative you rejected, with the reason." },
+    { "name": "Reliability & Operations","part": "Craft",     "evidencedBy": "delivery",     "proofLivesIn": "Situation",         "mustShow": "How the problem reached you — self-detected, alerted, assigned, or escalated." },
+    { "name": "Performance & Scale",    "part": "Craft",      "evidencedBy": "delivery",     "proofLivesIn": "Result",            "mustShow": "A before number and an after number on the same metric." },
+    { "name": "Product Sense",          "part": "Craft",      "evidencedBy": "delivery",     "proofLivesIn": "Task",              "mustShow": "How you reframed the ask, and who you engaged before building." },
+    { "name": "Avoiding Rework",        "part": "Craft",      "evidencedBy": "delivery",     "proofLivesIn": "Result (absence)",  "mustShow": "Shipped once: yes or no, stated explicitly." },
+    { "name": "Delivery Predictability","part": "Execution",  "evidencedBy": "delivery",     "proofLivesIn": "Task→Result delta", "mustShow": "Estimate, actual, variance percent." },
+    { "name": "Project Hygiene",        "part": "Execution",  "evidencedBy": "delivery",     "proofLivesIn": "Metadata trail",    "mustShow": "Links and timely status, left at the time — not reconstructed." },
+    { "name": "Tooling & Automation",   "part": "Execution",  "evidencedBy": "delivery",     "proofLivesIn": "Action",            "mustShow": "What you automated, and what you rejected or corrected from a tool's output." },
+    { "name": "Code Review",            "part": "Leverage",   "evidencedBy": "contribution", "proofLivesIn": "Action",            "mustShow": "The class of issue caught, not a count of approvals." },
+    { "name": "Mentoring",              "part": "Leverage",   "evidencedBy": "contribution", "proofLivesIn": "Result (in another person)", "mustShow": "What they can now do unaided that they could not before." },
+    { "name": "Team Leverage",          "part": "Leverage",   "evidencedBy": "contribution", "proofLivesIn": "Result (in adoption)",       "mustShow": "The durable artifact, and who adopted it." }
+  ],
+
+  "ratings": ["Below", "Meets", "Exceeds"]
+}

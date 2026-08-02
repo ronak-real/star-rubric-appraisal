@@ -1,0 +1,692 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Performance Self-Appraisal</title>
+<!-- Doctype keeps a locally-opened file out of quirks mode, which is the primary use.
+     If publishing as a hosted Artifact, drop the doctype — the host supplies its own. -->
+
+<script type="application/json" id="appraisal-data">
+{
+  "title": "",
+  "rubricName": "",
+  "scope": { "kind": "period", "label": "<period>", "range": "", "ids": [] },
+  "prepared": "<YYYY-MM-DD>",
+  "counts": { "delivery": 0, "contribution": 0 },
+  "provenanceLabel": "",
+  "provenance": "",
+  "headlines": [],
+  "principle": [
+    { "test": "Successful — no rework", "pass": 0, "fail": 0, "notes": "" },
+    { "test": "On-Time — within threshold of estimate", "pass": 0, "fail": 0, "notes": "" },
+    { "test": "Quality — coverage, minimal regressions", "pass": 0, "fail": 0, "notes": "" }
+  ],
+  "sections": [
+    { "name": "Technical Design", "part": "Craft", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Reliability & Operations", "part": "Craft", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Performance & Scale", "part": "Craft", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Product Sense", "part": "Craft", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Avoiding Rework", "part": "Craft", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Delivery Predictability", "part": "Execution", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Project Hygiene", "part": "Execution", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Tooling & Automation", "part": "Execution", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Code Review", "part": "Leverage", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Mentoring", "part": "Leverage", "rating": "", "entries": [], "evidence": "", "gaps": [] },
+    { "name": "Team Leverage", "part": "Leverage", "rating": "", "entries": [], "evidence": "", "gaps": [] }
+  ],
+  "gaps": [],
+  "goals": [],
+  "notes": [],
+  "sources": []
+}
+</script>
+
+<style>
+  :root {
+    --ground: #fbfbfc;
+    --raised: #ffffff;
+    --ink: #16181d;
+    --ink-soft: #4d525e;
+    --ink-faint: #7b8190;
+    --rule: #e2e4ea;
+    --rule-strong: #c8ccd6;
+    --accent: #2c4a6e;
+    --accent-soft: #eaeff5;
+    --exceeds: #1b7f5a;
+    --meets: #4a6fa5;
+    --below: #b4690e;
+    --gap: #b0413e;
+    --gap-soft: #fbeceb;
+    --edit: #6b4ea8;
+    --edit-soft: #f0ecf8;
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+    --step-0: 0.95rem;
+    --step-1: 1.1rem;
+    --step-2: 1.4rem;
+    --step-3: 1.9rem;
+    --step-4: 2.5rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #131519; --raised: #1a1d23; --ink: #e7e9ee; --ink-soft: #a8aebc;
+      --ink-faint: #767d8c; --rule: #2a2e37; --rule-strong: #3c424e;
+      --accent: #7ba7d4; --accent-soft: #1d2530;
+      --exceeds: #4cbb92; --meets: #7ba7d4; --below: #d9a13f;
+      --gap: #e07a76; --gap-soft: #2a1c1c; --edit: #a992dd; --edit-soft: #221d2e;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #131519; --raised: #1a1d23; --ink: #e7e9ee; --ink-soft: #a8aebc;
+    --ink-faint: #767d8c; --rule: #2a2e37; --rule-strong: #3c424e;
+    --accent: #7ba7d4; --accent-soft: #1d2530;
+    --exceeds: #4cbb92; --meets: #7ba7d4; --below: #d9a13f;
+    --gap: #e07a76; --gap-soft: #2a1c1c; --edit: #a992dd; --edit-soft: #221d2e;
+  }
+  :root[data-theme="light"] {
+    --ground: #fbfbfc; --raised: #ffffff; --ink: #16181d; --ink-soft: #4d525e;
+    --ink-faint: #7b8190; --rule: #e2e4ea; --rule-strong: #c8ccd6;
+    --accent: #2c4a6e; --accent-soft: #eaeff5;
+    --exceeds: #1b7f5a; --meets: #4a6fa5; --below: #b4690e;
+    --gap: #b0413e; --gap-soft: #fbeceb; --edit: #6b4ea8; --edit-soft: #f0ecf8;
+  }
+
+  body {
+    background: var(--ground); color: var(--ink);
+    font-family: var(--sans); font-size: var(--step-0); line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .sheet {
+    max-width: 58rem; margin: 0 auto;
+    padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+    display: flex; flex-direction: column; gap: 2.25rem;
+  }
+
+  /* ---- toolbar ---- */
+  .toolbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+    padding: 0.6rem clamp(1rem, 4vw, 2.5rem);
+    background: var(--ground); border-bottom: 1px solid var(--rule);
+  }
+  .toolbar .spacer { flex: 1 1 auto; }
+  .btn {
+    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.04em;
+    padding: 0.4rem 0.75rem; cursor: pointer;
+    background: var(--raised); color: var(--ink);
+    border: 1px solid var(--rule-strong);
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn[aria-pressed="true"] { background: var(--edit); border-color: var(--edit); color: #fff; }
+  .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+  .hint { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); }
+  .hint[data-state="dirty"] { color: var(--edit); }
+  .hint[data-state="saved"] { color: var(--exceeds); }
+
+  /* ---- editing ---- */
+  [data-edit] { border-radius: 2px; }
+  body[data-editing="on"] [data-edit] {
+    outline: 1px dashed var(--edit); outline-offset: 2px;
+    background: var(--edit-soft); cursor: text; min-width: 2rem; display: inline-block;
+  }
+  body[data-editing="on"] [data-edit]:focus {
+    outline: 2px solid var(--edit); outline-offset: 2px;
+  }
+  body[data-editing="on"] td[data-edit],
+  body[data-editing="on"] p[data-edit],
+  body[data-editing="on"] div[data-edit] { display: block; }
+
+  /* ---- masthead ---- */
+  .masthead {
+    display: flex; flex-direction: column; gap: 0.55rem;
+    padding-bottom: 1.25rem; border-bottom: 2px solid var(--rule-strong);
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .masthead h1 {
+    font-family: var(--serif); font-size: var(--step-4); font-weight: 600;
+    line-height: 1.08; text-wrap: balance; letter-spacing: -0.01em;
+  }
+  .scopebar { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; align-items: center; }
+  .scopekind {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: #fff; background: var(--accent);
+    padding: 0.16rem 0.45rem;
+  }
+  .scopelabel {
+    font-family: var(--mono); font-size: 0.86rem; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .scoperange { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-soft); }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem;
+    font-family: var(--mono); font-size: 0.75rem; color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- sections ---- */
+  .block { display: flex; flex-direction: column; gap: 0.85rem; }
+  .block > h2 {
+    font-family: var(--serif); font-size: var(--step-2); font-weight: 600;
+    letter-spacing: -0.005em; text-wrap: balance;
+  }
+  .block > .lede { color: var(--ink-soft); max-width: 64ch; margin-top: -0.45rem; font-size: 0.87rem; }
+
+  .provenance {
+    display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: baseline;
+    padding: 0.7rem 1rem; border: 1px solid var(--gap); border-left: 3px solid var(--gap);
+    background: var(--gap-soft); margin-top: -1rem;
+  }
+  .provenance strong {
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gap); flex: none;
+  }
+  .provenance span { font-size: 0.85rem; }
+
+  /* ---- headlines ---- */
+  .headlines { display: flex; flex-direction: column; gap: 0.6rem; list-style: none; }
+  .headlines li {
+    display: flex; flex-direction: column; gap: 0.4rem;
+    padding: 0.8rem 1rem; background: var(--raised);
+    border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+  }
+  .hl-top { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+  .hl-id {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--accent);
+    background: var(--accent-soft); padding: 0.12rem 0.4rem; flex: none;
+  }
+  .hl-text { font-size: var(--step-1); line-height: 1.4; }
+  .hl-metrics { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .metric {
+    font-family: var(--mono); font-size: 0.76rem; font-variant-numeric: tabular-nums;
+    color: var(--exceeds); border: 1px solid var(--exceeds);
+    padding: 0.1rem 0.4rem; white-space: nowrap;
+  }
+
+  /* ---- scorecard ---- */
+  .scorecard { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; }
+  .tile {
+    background: var(--raised); border: 1px solid var(--rule);
+    padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.35rem;
+  }
+  .tile .label { font-size: 0.78rem; color: var(--ink-soft); line-height: 1.3; }
+  .tile .rate {
+    font-family: var(--mono); font-size: var(--step-3); font-variant-numeric: tabular-nums;
+    line-height: 1; letter-spacing: -0.02em;
+  }
+  .tile .split { font-family: var(--mono); font-size: 0.73rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .tile .note { font-size: 0.78rem; color: var(--ink-soft); }
+  .tile[data-health="full"] .rate { color: var(--exceeds); }
+  .tile[data-health="partial"] .rate { color: var(--below); }
+  .tile[data-health="poor"] .rate { color: var(--gap); }
+  .tile[data-health="none"] .rate { color: var(--ink-faint); }
+
+  /* ---- tables ---- */
+  .scroller { overflow-x: auto; border: 1px solid var(--rule); background: var(--raised); }
+  .scroller:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  table { border-collapse: collapse; width: 100%; min-width: 44rem; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--ink-faint); font-weight: 500;
+    border-bottom: 1px solid var(--rule-strong); white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.name { font-weight: 500; }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .partrow td {
+    background: var(--accent-soft); font-family: var(--mono); font-size: 0.66rem;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); padding: 0.35rem 0.8rem;
+  }
+
+  /* ---- chips ---- */
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em;
+    padding: 0.15rem 0.45rem; border: 1px solid currentColor; white-space: nowrap;
+  }
+  .chip::before { content: ""; width: 0.38rem; height: 0.38rem; background: currentColor; flex: none; }
+  .chip[data-rating="Exceeds"] { color: var(--exceeds); }
+  .chip[data-rating="Meets"] { color: var(--meets); }
+  .chip[data-rating="Below"] { color: var(--below); }
+  .chip[data-rating=""] { color: var(--ink-faint); }
+  .gapchip {
+    display: inline-block; font-family: var(--mono); font-size: 0.66rem;
+    color: var(--gap); background: var(--gap-soft); padding: 0.08rem 0.35rem;
+    margin: 0.08rem 0.15rem 0.08rem 0; border-left: 2px solid var(--gap);
+  }
+  .entrychip { display: inline-block; font-family: var(--mono); font-size: 0.68rem; color: var(--ink-soft); margin-right: 0.3rem; white-space: nowrap; }
+  .none { color: var(--ink-faint); font-style: italic; }
+
+  /* ---- gaps ---- */
+  .gaplist { display: flex; flex-direction: column; gap: 0.6rem; list-style: none; }
+  .gapitem {
+    background: var(--raised); border: 1px solid var(--rule); border-left: 3px solid var(--gap);
+    padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.3rem;
+  }
+  .gapitem .head { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: baseline; }
+  .gapitem .check { font-family: var(--mono); font-size: 0.73rem; color: var(--gap); font-weight: 600; }
+  .gapitem .where { font-size: 0.78rem; color: var(--ink-soft); }
+  .gapitem .says { color: var(--ink); font-size: 0.87rem; }
+  .gapitem .disp { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-faint); letter-spacing: 0.04em; text-transform: uppercase; }
+
+  /* ---- goals ---- */
+  .goals { display: flex; flex-direction: column; gap: 0.75rem; list-style: none; }
+  .goal {
+    background: var(--raised); border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+    padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.45rem;
+  }
+  .goal .what { font-weight: 600; font-size: var(--step-1); line-height: 1.35; }
+  .goal-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem 1rem; }
+  .fact { display: flex; flex-direction: column; gap: 0.12rem; }
+  .fact .k {
+    font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .fact .v { font-size: 0.83rem; color: var(--ink); }
+  .fact .v.measure { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--exceeds); }
+  .goal-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .tag {
+    font-family: var(--mono); font-size: 0.66rem; padding: 0.08rem 0.35rem;
+    border: 1px solid var(--rule-strong); color: var(--ink-soft);
+  }
+  .tag.from { color: var(--gap); border-color: var(--gap); }
+
+  .notes { display: flex; flex-direction: column; gap: 0.5rem; list-style: none; max-width: 68ch; }
+  .notes li { padding-left: 0.9rem; border-left: 2px solid var(--rule-strong); color: var(--ink-soft); font-size: 0.87rem; }
+
+  .sources { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-family: var(--mono); font-size: 0.73rem; }
+
+  footer {
+    border-top: 1px solid var(--rule); padding-top: 1rem;
+    font-size: 0.75rem; color: var(--ink-faint);
+    display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem;
+  }
+  a { color: var(--accent); }
+  a:focus-visible, [tabindex]:focus-visible, .btn:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    .toolbar { display: none; }
+    .sheet { max-width: none; padding: 0; gap: 1.5rem; }
+    .scroller, .tile, .gapitem, .goal, .headlines li { break-inside: avoid; }
+    .block { break-inside: avoid-page; }
+  }
+</style>
+
+<div class="toolbar" id="toolbar">
+  <button class="btn" id="editBtn" type="button" aria-pressed="false">Edit</button>
+  <button class="btn" id="saveBtn" type="button" disabled>Save to file</button>
+  <span class="hint" id="hint">Read-only</span>
+  <span class="spacer"></span>
+  <button class="btn" id="printBtn" type="button">Print / PDF</button>
+</div>
+
+<div class="sheet" id="sheet"></div>
+
+<script>
+  (function () {
+    var root = document.getElementById("sheet");
+    var data;
+
+    try {
+      data = JSON.parse(document.getElementById("appraisal-data").textContent);
+    } catch (err) {
+      // Fail loudly. A blank page reads as "no gaps found", which is the most
+      // dangerous possible failure mode for this particular document.
+      root.innerHTML =
+        '<div style="border:1px solid #b0413e;border-left:3px solid #b0413e;padding:1rem 1.25rem">' +
+        '<strong>This appraisal could not be rendered.</strong>' +
+        '<p style="margin-top:.5rem">The embedded data is not valid JSON, so nothing below is shown. ' +
+        'This is a rendering failure, not an empty appraisal.</p>' +
+        '<p style="margin-top:.5rem;font-family:monospace;font-size:.8rem;color:#b0413e" id="jsonErr"></p>' +
+        '<p style="margin-top:.5rem;font-size:.85rem">Common causes: a trailing comma, an unescaped ' +
+        'quote, or a literal &lt;/script&gt; inside a string (escape it as &lt;\\/script&gt;).</p></div>';
+      document.getElementById("jsonErr").textContent = String(err);
+      document.getElementById("toolbar").style.display = "none";
+      return;
+    }
+
+    /* ---------- helpers ---------- */
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined && text !== null) n.textContent = text;
+      return n;
+    }
+    // Mark a node editable and bind it to a path in `data`, e.g. "headlines.0.text".
+    function bind(node, path) {
+      node.setAttribute("data-edit", path);
+      return node;
+    }
+    function block(title, lede) {
+      var s = el("section", "block");
+      s.appendChild(el("h2", null, title));
+      if (lede) s.appendChild(el("p", "lede", lede));
+      return s;
+    }
+    function health(pass, fail) {
+      var t = pass + fail;
+      if (!t) return "none";
+      var r = pass / t;
+      return r === 1 ? "full" : r >= 0.7 ? "partial" : "poor";
+    }
+    function setPath(obj, path, value) {
+      var parts = path.split("."), cur = obj;
+      for (var i = 0; i < parts.length - 1; i++) {
+        var k = /^\d+$/.test(parts[i]) ? Number(parts[i]) : parts[i];
+        if (cur[k] === undefined || cur[k] === null) cur[k] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+        cur = cur[k];
+      }
+      var last = parts[parts.length - 1];
+      cur[/^\d+$/.test(last) ? Number(last) : last] = value;
+    }
+
+    /* ---------- render ---------- */
+    function render() {
+      root.innerHTML = "";
+
+      /* masthead — carries the scope so the document says what it covers */
+      var mast = el("header", "masthead");
+      mast.appendChild(el("p", "eyebrow", (data.rubricName || "Competency Rubric") + " · Self-Appraisal"));
+      mast.appendChild(bind(el("h1", null, data.title || "Performance Self-Appraisal"), "title"));
+
+      var sc = data.scope || {};
+      var bar = el("div", "scopebar");
+      bar.appendChild(el("span", "scopekind", (sc.kind || "period").toUpperCase()));
+      bar.appendChild(bind(el("span", "scopelabel", sc.label || "—"), "scope.label"));
+      if (sc.range) bar.appendChild(bind(el("span", "scoperange", sc.range), "scope.range"));
+      (sc.ids || []).forEach(function (id) { bar.appendChild(el("span", "hl-id", id)); });
+      mast.appendChild(bar);
+
+      var meta = el("div", "meta");
+      meta.appendChild(el("span", null, "Prepared " + data.prepared));
+      meta.appendChild(el("span", null, data.counts.delivery + " delivery"));
+      meta.appendChild(el("span", null, data.counts.contribution + " contribution"));
+      mast.appendChild(meta);
+      root.appendChild(mast);
+
+      /* provenance banner — above the headlines, never buried in the notes */
+      if (data.provenance) {
+        var prov = el("div", "provenance");
+        prov.appendChild(el("strong", null, data.provenanceLabel || "Unverified draft"));
+        prov.appendChild(bind(el("span", null, data.provenance), "provenance"));
+        root.appendChild(prov);
+      }
+
+      /* headlines — ticket id + crisp claim + the measurements pulled out */
+      if (data.headlines && data.headlines.length) {
+        var hb = block("Headline accomplishments");
+        var ul = el("ul", "headlines");
+        data.headlines.forEach(function (h, i) {
+          var item = (typeof h === "string") ? { text: h, id: "", metrics: [] } : h;
+          var li = el("li");
+          var top = el("div", "hl-top");
+          if (item.id) top.appendChild(bind(el("span", "hl-id", item.id), "headlines." + i + ".id"));
+          top.appendChild(bind(el("span", "hl-text", item.text), "headlines." + i + ".text"));
+          li.appendChild(top);
+          if (item.metrics && item.metrics.length) {
+            var mrow = el("div", "hl-metrics");
+            item.metrics.forEach(function (m, j) {
+              mrow.appendChild(bind(el("span", "metric", m), "headlines." + i + ".metrics." + j));
+            });
+            li.appendChild(mrow);
+          }
+          ul.appendChild(li);
+        });
+        hb.appendChild(ul);
+        root.appendChild(hb);
+      }
+
+      /* guiding principle */
+      var pb = block("Guiding principle", "The rubric's top-level bar, across every delivery entry.");
+      var grid = el("div", "scorecard");
+      (data.principle || []).forEach(function (p, i) {
+        var total = p.pass + p.fail;
+        var tile = el("div", "tile");
+        tile.setAttribute("data-health", health(p.pass, p.fail));
+        tile.appendChild(el("div", "label", p.test));
+        tile.appendChild(el("div", "rate", total ? Math.round((p.pass / total) * 100) + "%" : "—"));
+        tile.appendChild(el("div", "split", p.pass + " pass · " + p.fail + " fail"));
+        if (p.notes) tile.appendChild(bind(el("div", "note", p.notes), "principle." + i + ".notes"));
+        grid.appendChild(tile);
+      });
+      pb.appendChild(grid);
+      root.appendChild(pb);
+
+      /* section ratings */
+      var sb = block("Section ratings", "Below / Meets / Exceeds, in the rubric's own words.");
+      var scroller = el("div", "scroller");
+      scroller.setAttribute("tabindex", "0");
+      scroller.setAttribute("role", "region");
+      scroller.setAttribute("aria-label", "Section ratings table, scrolls horizontally");
+      var table = el("table");
+      var thead = el("thead"), hr = el("tr");
+      ["Rubric section", "Rating", "Entries", "Evidence", "Gap checks"].forEach(function (h) {
+        hr.appendChild(el("th", null, h));
+      });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+
+      var tbody = el("tbody"), lastPart = null;
+      (data.sections || []).forEach(function (s, i) {
+        if (s.part && s.part !== lastPart) {
+          var prow = el("tr", "partrow"), pcell = el("td", null, s.part);
+          pcell.colSpan = 5; prow.appendChild(pcell); tbody.appendChild(prow);
+          lastPart = s.part;
+        }
+        var tr = el("tr");
+        tr.appendChild(el("td", "name", s.name));
+
+        var rc = el("td");
+        var chip = bind(el("span", "chip", s.rating || "unrated"), "sections." + i + ".rating");
+        chip.setAttribute("data-rating", s.rating || "");
+        rc.appendChild(chip);
+        tr.appendChild(rc);
+
+        var ec = el("td", "num");
+        if (s.entries && s.entries.length) {
+          s.entries.forEach(function (id) { ec.appendChild(el("span", "entrychip", id)); });
+        } else { ec.appendChild(el("span", "none", "none")); }
+        tr.appendChild(ec);
+
+        tr.appendChild(bind(el("td", null, s.evidence || ""), "sections." + i + ".evidence"));
+
+        var gc = el("td");
+        if (s.gaps && s.gaps.length) {
+          s.gaps.forEach(function (g) { gc.appendChild(el("span", "gapchip", g)); });
+        } else { gc.appendChild(el("span", "none", "clear")); }
+        tr.appendChild(gc);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      scroller.appendChild(table);
+      sb.appendChild(scroller);
+      root.appendChild(sb);
+
+      /* flagged gaps */
+      var gb = block("Flagged gaps", "Produced by check.py, not by eye.");
+      if (data.gaps && data.gaps.length) {
+        var gl = el("ul", "gaplist");
+        data.gaps.forEach(function (g, i) {
+          var li = el("li", "gapitem");
+          var head = el("div", "head");
+          head.appendChild(el("span", "check", g.check));
+          head.appendChild(el("span", "where", g.where));
+          li.appendChild(head);
+          li.appendChild(bind(el("p", "says", g.says), "gaps." + i + ".says"));
+          if (g.disposition) li.appendChild(bind(el("p", "disp", g.disposition), "gaps." + i + ".disposition"));
+          gl.appendChild(li);
+        });
+        gb.appendChild(gl);
+      } else {
+        gb.appendChild(el("p", "none", "Every executable check passes. Review any Exceeds by hand — that one is judgement."));
+      }
+      root.appendChild(gb);
+
+      /* development goals — each fact on its own line so nothing hides in prose */
+      if (data.goals && data.goals.length) {
+        var db = block("Development goals", "Derived from the gaps above, not invented separately.");
+        var dl = el("ul", "goals");
+        data.goals.forEach(function (g, i) {
+          var li = el("li", "goal");
+          li.appendChild(bind(el("div", "what", g.goal), "goals." + i + ".goal"));
+
+          var tags = el("div", "goal-tags");
+          if (g.from) tags.appendChild(el("span", "tag from", "from: " + g.from));
+          if (g.rubric) tags.appendChild(el("span", "tag", g.rubric));
+          if (tags.children.length) li.appendChild(tags);
+
+          var facts = el("div", "goal-facts");
+          function fact(k, v, cls, path) {
+            if (!v) return;
+            var f = el("div", "fact");
+            f.appendChild(el("span", "k", k));
+            f.appendChild(bind(el("span", "v" + (cls ? " " + cls : ""), v), path));
+            facts.appendChild(f);
+          }
+          fact("Why", g.because, "", "goals." + i + ".because");
+          fact("Baseline now", g.baseline, "measure", "goals." + i + ".baseline");
+          fact("Target", g.measure, "measure", "goals." + i + ".measure");
+          fact("Leading signal", g.signal, "", "goals." + i + ".signal");
+          fact("Review by", g.due, "", "goals." + i + ".due");
+          if (facts.children.length) li.appendChild(facts);
+          dl.appendChild(li);
+        });
+        db.appendChild(dl);
+        root.appendChild(db);
+      }
+
+      /* honest notes */
+      if (data.notes && data.notes.length) {
+        var nb = block("Honest notes", "What a skeptical reader would raise.");
+        var nl = el("ul", "notes");
+        data.notes.forEach(function (n, i) { nl.appendChild(bind(el("li", null, n), "notes." + i)); });
+        nb.appendChild(nl);
+        root.appendChild(nb);
+      }
+
+      /* sources */
+      if (data.sources && data.sources.length) {
+        var ob = block("Sources", "Every claim above traces to one of these.");
+        var sl = el("div", "sources");
+        data.sources.forEach(function (s) {
+          if (s.url) { var a = el("a", null, s.label || s.url); a.href = s.url; sl.appendChild(a); }
+          else { sl.appendChild(el("span", null, s.label || String(s))); }
+        });
+        ob.appendChild(sl);
+        root.appendChild(ob);
+      }
+
+      var foot = el("footer");
+      foot.appendChild(el("span", null, "Markdown log is the source of truth; edits here save back into this file."));
+      if (data.rubricName) foot.appendChild(el("span", null, "Rubric: " + data.rubricName));
+      root.appendChild(foot);
+
+      if (document.body.getAttribute("data-editing") === "on") applyEditable(true);
+    }
+
+    /* ---------- editing ---------- */
+    var editing = false, dirty = false, fileHandle = null;
+    var editBtn = document.getElementById("editBtn");
+    var saveBtn = document.getElementById("saveBtn");
+    var hint = document.getElementById("hint");
+
+    function setHint(text, state) {
+      hint.textContent = text;
+      if (state) hint.setAttribute("data-state", state); else hint.removeAttribute("data-state");
+    }
+    function applyEditable(on) {
+      root.querySelectorAll("[data-edit]").forEach(function (n) {
+        if (on) { n.setAttribute("contenteditable", "true"); n.setAttribute("tabindex", "0"); }
+        else { n.removeAttribute("contenteditable"); n.removeAttribute("tabindex"); }
+      });
+    }
+    function commit() {
+      root.querySelectorAll("[data-edit]").forEach(function (n) {
+        setPath(data, n.getAttribute("data-edit"), n.textContent.trim());
+      });
+    }
+
+    editBtn.addEventListener("click", function () {
+      editing = !editing;
+      editBtn.setAttribute("aria-pressed", String(editing));
+      editBtn.textContent = editing ? "Done editing" : "Edit";
+      document.body.setAttribute("data-editing", editing ? "on" : "off");
+      applyEditable(editing);
+      if (!editing) { commit(); render(); }
+      setHint(editing ? "Editing — click any dashed field" : (dirty ? "Unsaved changes" : "Read-only"),
+              editing ? null : (dirty ? "dirty" : null));
+    });
+
+    root.addEventListener("input", function (e) {
+      if (!editing || !e.target.hasAttribute || !e.target.hasAttribute("data-edit")) return;
+      dirty = true;
+      saveBtn.disabled = false;
+      setHint("Unsaved changes", "dirty");
+    });
+
+    function serialize() {
+      commit();
+      var island = document.getElementById("appraisal-data");
+      island.textContent = "\n" + JSON.stringify(data, null, 2) + "\n";
+      var keep = root.innerHTML;
+      root.innerHTML = "";                       // renderer rebuilds from the island on open
+      document.body.setAttribute("data-editing", "off");
+      var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+      root.innerHTML = keep;                     // restore the live view
+      if (editing) document.body.setAttribute("data-editing", "on");
+      return html;
+    }
+
+    saveBtn.addEventListener("click", async function () {
+      var html = serialize();
+      // Preferred: write straight back to the file the user opened.
+      if (window.showSaveFilePicker) {
+        try {
+          if (!fileHandle) {
+            fileHandle = await window.showSaveFilePicker({
+              suggestedName: (data.scope && data.scope.label ? data.scope.label : "appraisal") + ".html",
+              types: [{ description: "HTML", accept: { "text/html": [".html"] } }]
+            });
+          }
+          var w = await fileHandle.createWritable();
+          await w.write(html); await w.close();
+          dirty = false; saveBtn.disabled = true;
+          setHint("Saved to file", "saved");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") { setHint("Save cancelled", "dirty"); return; }
+          // fall through to download
+        }
+      }
+      // Fallback: browsers without the File System Access API.
+      var blob = new Blob([html], { type: "text/html" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = (data.scope && data.scope.label ? data.scope.label : "appraisal") + ".html";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      dirty = false; saveBtn.disabled = true;
+      setHint("Downloaded — replace the original file", "saved");
+    });
+
+    document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+
+    window.addEventListener("beforeunload", function (e) {
+      if (dirty) { e.preventDefault(); e.returnValue = ""; }
+    });
+
+    render();
+  })();
+</script>
